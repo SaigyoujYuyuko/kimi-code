@@ -38,32 +38,31 @@ it('renders raw HTML image tags as native elements', async () => {
   }
 });
 
-it('renders generic rp-card and rp-message tags through the scoped component registry', async () => {
+it('preserves native HTML, CSS, scripts, and event attributes', async () => {
   const app = createSSRApp({
     render: () => h(Markdown, {
-      text: '<rp-card title="任意标题"><rp-message from="任意角色">任意内容</rp-message></rp-card>',
+      text: '<section class="demo" onclick="window.demoClicked = true"><style>.demo { color: red; }</style><button>进入</button><script>window.demoReady = true</script></section>',
     }),
   });
   app.use(createKimiI18n({ locale: 'zh-CN' }));
   const html = await renderToString(app);
-  expect(html).toContain('rp-card');
-  expect(html).toContain('rp-message');
-  expect(html).toContain('任意标题');
-  expect(html).toContain('任意角色:');
-  expect(html).toContain('任意内容');
+  expect(html).toContain('<section class="demo"');
+  expect(html).toContain('onclick="window.demoClicked = true"');
+  expect(html).toContain('<style>.demo { color: red; }</style>');
+  expect(html).toContain('<button>进入</button>');
+  expect(html).toContain('<script>window.demoReady = true</script>');
 });
 
 
-it('renders custom CSS through rp-style and card attributes', async () => {
+it('preserves inline HTML and event attributes', async () => {
   const app = createSSRApp({
     render: () => h(Markdown, {
-      text: '<rp-style>.rp-alert { border-color: red; }</rp-style><rp-card class="rp-alert" style="margin: 4px" title="任意标题">任意正文</rp-card>',
+      text: '这是 <span style="color: red" onclick="window.inlineClicked = true">原生</span> 文本',
     }),
   });
   app.use(createKimiI18n({ locale: 'zh-CN' }));
   const html = await renderToString(app);
-  expect(html).toContain('<style data-rp-style');
-  expect(html).toContain('.rp-alert { border-color: red; }');
-  expect(html).toContain('margin:4px;');
-  expect(html).toContain('任意正文');
+  expect(html).toContain('style="color: red"');
+  expect(html).toContain('onclick="window.inlineClicked = true"');
+  expect(html).toContain('原生');
 });

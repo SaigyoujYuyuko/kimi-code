@@ -2,7 +2,8 @@
 import { computed, inject, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Icon } from '@moonshot-ai/app-ui';
-import { ContextSummaryBody, type CompactPhase } from '@moonshot-ai/app-components/support';
+import { ContextGauge, ContextSummaryBody, type CompactPhase } from '@moonshot-ai/app-components/support';
+import { useContextInspector } from '@moonshot-ai/app-core/composables';
 import { panelApiKey } from '@moonshot-ai/app-client/panel';
 import type { SessionContextInfoState } from '@moonshot-ai/app-client/stores';
 import { formatTokens } from '@moonshot-ai/app-core/lib';
@@ -23,6 +24,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const { contextWarningK } = useContextInspector();
 const panelApi = inject(panelApiKey, undefined);
 const expanded = ref(true);
 
@@ -31,27 +33,35 @@ const loading = computed(() => props.state?.status === 'loading');
 const error = computed(() => props.state?.status === 'error' ? props.state.message : '');
 const canOpenDetail = computed(() => Boolean(panelApi?.openContext));
 
+const usedTokens = computed(() => snapshot.value?.tokens.used ?? props.ctxUsed ?? 0);
+const maxTokens = computed(() => snapshot.value?.tokens.max ?? props.ctxMax ?? 0);
 const usageLabel = computed(() => {
-  const used = snapshot.value?.tokens.used ?? props.ctxUsed ?? 0;
-  const max = snapshot.value?.tokens.max ?? props.ctxMax ?? 0;
-  if (max <= 0 && used <= 0 && !snapshot.value) return '';
-  if (max > 0) {
+  if (maxTokens.value <= 0 && usedTokens.value <= 0 && !snapshot.value) return '';
+  if (maxTokens.value > 0) {
     return t('inspector.usageSummary', {
-      used: formatTokens(used),
-      remaining: formatTokens(Math.max(0, max - used)),
+      used: formatTokens(usedTokens.value),
+      remaining: formatTokens(Math.max(0, maxTokens.value - usedTokens.value)),
     });
   }
-  return `${t('inspector.usedLabel')} ${formatTokens(used)}`;
+  return `${t('inspector.usedLabel')} ${formatTokens(usedTokens.value)}`;
 });
 </script>
 
 <template>
-  <section class="si-context" :class="{ 'is-collapsed': !expanded }">
+  <section class="si-context" :class="{ 'is-collapsed': !expanded, 'has-gauge': expanded }">
     <button class="sic-heading" type="button" :aria-expanded="expanded" @click="expanded = !expanded">
       <span class="sic-title">{{ t('inspector.title') }}</span>
       <span v-if="usageLabel && !expanded" class="sic-usage">{{ usageLabel }}</span>
       <Icon class="sic-chevron" :class="{ collapsed: !expanded }" name="chevron-down" size="sm" />
     </button>
+
+    <ContextGauge
+      v-if="expanded"
+      class="sic-gauge"
+      :used="usedTokens"
+      :max="maxTokens"
+      :warning-k="contextWarningK"
+    />
 
     <ContextSummaryBody
       v-if="expanded"
@@ -78,6 +88,14 @@ const usageLabel = computed(() => {
 }
 .si-context.is-collapsed {
   padding-bottom: var(--space-3);
+}
+.si-context.has-gauge {
+  padding-inline-end: var(--space-6);
+}
+.sic-gauge {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
 }
 .sic-heading {
   width: 100%;

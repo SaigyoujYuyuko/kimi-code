@@ -48,7 +48,7 @@ import type { AppConfig, AppModel, ManagedQuotaResult, ManagedUserInfo, Thinking
 import PlanUsageCard from './PlanUsageCard.vue';
 import { SecondaryModelPicker } from '@moonshot-ai/app-components';
 import { PlanUpgradeCard } from '@moonshot-ai/app-components';
-import { Avatar, Badge, Button, Dialog, Icon, IconButton, SegmentedControl, Select, Switch } from '@moonshot-ai/app-ui';
+import { Avatar, Badge, Button, Dialog, Icon, IconButton, Input, SegmentedControl, Select, Switch } from '@moonshot-ai/app-ui';
 import type { BrowserSettingsSection } from '../../../shared/browser-data';
 import {
   visibleSettingsTabs,
@@ -66,7 +66,13 @@ const { vibrancy, setVibrancy } = useVibrancy();
 const { preventSleepState, lidSleepStopped, setPreventSystemSleep, setPreventLidSleep } = usePreventSystemSleep();
 
 const { sidebarTabs, setSidebarTabs } = useSidebarTabs();
-const { contextInspectorEnabled, setContextInspectorEnabled } = useContextInspector();
+const { contextInspectorEnabled, setContextInspectorEnabled, contextWarningK, setContextWarningK } = useContextInspector();
+
+function onContextWarningKChange(value: string): void {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) return;
+  setContextWarningK(Math.floor(parsed));
+}
 
 const { turnFolding, setTurnFolding } = useTurnFolding();
 const { activityRunFolding, setActivityRunFolding } = useActivityRunFolding();
@@ -1411,6 +1417,20 @@ defineExpose({ confirmDiscard });
                 :model-value="contextInspectorEnabled"
                 :label="t('settings.lab.contextInspector')"
                 @update:model-value="setContextInspectorEnabled"
+              />
+            </div>
+            <div class="row">
+              <span class="rlabel">
+                {{ t('settings.lab.contextWarningK') }}
+                <span class="hint">{{ t('settings.lab.contextWarningKHint') }}</span>
+              </span>
+              <Input
+                size="sm"
+                type="number"
+                :min="1"
+                :step="1"
+                :model-value="contextWarningK"
+                @update:model-value="onContextWarningKChange"
               />
             </div>
             <div class="row">

@@ -147,6 +147,12 @@ Queued messages stay in the queue through follow-up turns triggered by backgroun
 
 When the agent is waiting for background tasks through `WaitFor`, sending a message with `Enter` steers it in and ends that wait early; messages already queued when the wait starts are steered in automatically as well. If the queue holds a shell command or a skill, automatic steering is skipped and the queue and new input stay queued until the turn ends. Press `Ctrl-S` to manually steer non-shell inputs from the editor and the queue. Background tasks keep running and existing tool results are preserved. If other foreground tools remain in the same batch, the agent processes your message after they return.
 
+## Context water gauge
+
+The session info sidebar on the right of desktop and web displays current context usage as a vertical water gauge. Blue, yellow, red, and purple mark rising usage, the small triangle follows the current level, and the DO NOT EXCEED zone above the threshold marks the warning range.
+
+Set the warning level in K tokens in Settings to make the triangle flash yellow above that usage; the default is 800K. Click the triangle to pause or resume flashing. Animation is disabled automatically when the system requests reduced motion.
+
 ## External editor
 
 Press `Ctrl-G` to send the current input content to an external editor. When you save and close, the text is written back into the input box; if you close without saving, the original content is preserved. This is handy when you need to enter large blocks of text or content with complex formatting.

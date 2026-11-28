@@ -16,7 +16,6 @@ import { getMarkdownMermaidMode, type MermaidRenderMode } from '#/tui/utils/mark
 import { isRenderCacheEnabled } from '#/tui/utils/render-cache';
 
 import { MermaidBlock } from './mermaid-block';
-import { renderRoleplayBlocks } from './roleplay-blocks';
 
 export interface KimiMarkdownOptions extends MarkdownOptions {
   copySource?: boolean;
@@ -160,11 +159,10 @@ export class Markdown extends Container {
     }
     this.structure = { text: this.sourceText, mode, transient };
     this.clear();
-    const displayText = renderRoleplayBlocks(this.sourceText);
     if (mode === 'off' || transient) {
       this.addChild(
         new PiMarkdown(
-          displayText,
+          this.sourceText,
           this.paddingX,
           0,
           this.theme,
@@ -174,7 +172,7 @@ export class Markdown extends Container {
       );
       return;
     }
-    for (const [index, segment] of splitMermaidSegments(displayText).entries()) {
+    for (const [index, segment] of splitMermaidSegments(this.sourceText).entries()) {
       if (index > 0 && !segment.spacedBefore) this.addChild(new Spacer(1));
       this.addChild(
         segment.kind === 'prose'

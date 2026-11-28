@@ -102,6 +102,7 @@ export {
   type ComposerSubmitPayload,
 } from './composer/Composer.vue';
 export { default as ContextComposition } from './composer/ContextComposition.vue';
+export { default as ContextGauge } from './composer/ContextGauge.vue';
 export { default as ContextSummaryBody } from './composer/ContextSummaryBody.vue';
 export { default as MentionMenu } from './composer/MentionMenu.vue';
 export { default as SlashMenu } from './composer/SlashMenu.vue';

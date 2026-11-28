@@ -5,19 +5,25 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  canvas: '-'
   kimi-code>@tailwindcss/vite: 4.1.18
   kimi-code>tailwindcss: 4.1.18
+  linkedom: 0.18.12
+  shiki@^4.3.0: 4.3.1
   ssh2@1.17.0>cpu-features: '-'
   ssh2@1.17.0>nan: '-'
   zod: 4.3.6
-  linkedom: 0.18.12
-  canvas: '-'
-  shiki@^4.3.0: 4.3.1
 
 patchedDependencies:
   markstream-vue@2.0.19:
     hash: e379fa73cafd4b419eba05e1f2666d9749b11ca264bb8384635b219c60356a1d
     path: patches/markstream-vue@2.0.19.patch
+  stream-markdown-parser@1.2.20:
+    hash: e753329d041317159630e81ceac0b7cb11e77aeb05100e56813543deda3135b9
+    path: patches/stream-markdown-parser@1.2.20.patch
+  stream-markdown-parser@1.2.27:
+    hash: 679c611df4698c2970d837f4d4fcb21b61fb9982ed2d50e19d783c2a319f7191
+    path: patches/stream-markdown-parser@1.2.27.patch
 
 importers:
 
@@ -1104,7 +1110,7 @@ importers:
         version: link:../vite-preset
       stream-markdown-parser:
         specifier: ~1.2.20
-        version: 1.2.27
+        version: 1.2.27(patch_hash=679c611df4698c2970d837f4d4fcb21b61fb9982ed2d50e19d783c2a319f7191)
       typescript:
         specifier: 6.0.2
         version: 6.0.2
@@ -19624,7 +19630,7 @@ snapshots:
       '@chenglou/pretext': 0.0.9
       '@floating-ui/dom': 1.8.0
       markstream-core: 2.0.19
-      stream-markdown-parser: 1.2.20
+      stream-markdown-parser: 1.2.20(patch_hash=e753329d041317159630e81ceac0b7cb11e77aeb05100e56813543deda3135b9)
       vue: 3.5.35(typescript@6.0.2)
     optionalDependencies:
       katex: 0.17.0
@@ -21966,7 +21972,7 @@ snapshots:
       - react
       - react-dom
 
-  stream-markdown-parser@1.2.20:
+  stream-markdown-parser@1.2.20(patch_hash=e753329d041317159630e81ceac0b7cb11e77aeb05100e56813543deda3135b9):
     dependencies:
       markdown-it-container: 4.0.0
       markdown-it-footnote: 4.0.0
@@ -21976,7 +21982,7 @@ snapshots:
       markdown-it-task-checkbox: 1.0.6
       markdown-it-ts: 1.1.7
 
-  stream-markdown-parser@1.2.27:
+  stream-markdown-parser@1.2.27(patch_hash=679c611df4698c2970d837f4d4fcb21b61fb9982ed2d50e19d783c2a319f7191):
     dependencies:
       markdown-it-container: 4.0.0
       markdown-it-footnote: 4.0.0

@@ -82,33 +82,26 @@ Before the body is sent to the model, a small set of placeholders are expanded:
 
 Positional arguments support single and double quoting, so in `/skill:commit "fix login" patch`, `$0` expands to `fix login`. If the body contains no argument placeholders, text passed at invocation is appended to the end of the body as `\n\nARGUMENTS: <text>`.
 
-For role-play or interactive fiction, a Skill can instruct the model to emit `<rp-card>` and `<rp-message>`. `<rp-card>` is a generic container with optional `title`, `badge`, and `tone` attributes. `<rp-message>` presents attributed content with optional `from`, `label`, and `tone` attributes, and can also be used on its own. Both accept Markdown content; cards cannot be nested inside other cards.
+For role-play, interactive fiction, or custom interfaces, a Skill can instruct the model to emit HTML, CSS, and JavaScript directly. The desktop and web Markdown renderer mounts native HTML, applies `<style>`, and executes `<script>` at final render. Scripts do not execute while streaming output is incomplete, and fenced code remains literal.
 
-```text
-<rp-card title="旅店留言簿" badge="傍晚" tone="purple">
-柜台上摊着一本旧留言簿，最新一页多了两行字。
+```html
+<section class="alert-panel">
+  <h3>北门警报</h3>
+  <p id="gate-status">备用电源已经接通。</p>
+  <button id="gate-ack" type="button">确认收到</button>
+</section>
 
-<rp-message from="阿岚" label="住客" tone="blue">雨停以后，记得来后院。**紫阳花开了。**</rp-message>
-</rp-card>
-```
+<style>
+  .alert-panel { padding: 16px; border: 1px solid #ff9fb4; border-radius: 12px; background: #241b22; }
+  .alert-panel button { padding: 4px 12px; }
+</style>
 
-`tone` accepts `gold`, `blue`, `green`, `purple`, or `rose`, and only affects desktop and web colors. The terminal renders titles, speakers, and content as Markdown quotes; tags inside code blocks remain literal.
-
-For complete style customization, add `class` and `style` to `<rp-card>` or `<rp-message>`, then provide native CSS through `<rp-style>`. CSS declarations, selectors, and `@keyframes` are not limited to a fixed style list; `<script>` and event attributes are not executed. `<rp-style>` applies to the current document, so use distinct class names to avoid affecting other messages.
-
-```text
-<rp-style>
-@media (prefers-reduced-motion: no-preference) {
-  .rp-alert { animation: rp-alert 1.2s ease-in-out 3; }
-}
-@keyframes rp-alert {
-  0%, 100% { border-color: #3b4552; }
-  50% { border-color: #ff9fb4; }
-}
-</rp-style>
-<rp-card class="rp-alert" style="--rp-surface: #241b22" title="北门警报" badge="紧急" tone="rose">
-<rp-message from="值班员">东侧门磁连续三次断开。备用电源已经接通。</rp-message>
-</rp-card>
+<script>
+  document.getElementById('gate-ack').addEventListener('click', (event) => {
+    event.currentTarget.textContent = '已确认';
+    document.getElementById('gate-status').textContent = '值班员已收到警报。';
+  });
+</script>
 ```
 
 ## Skill Locations

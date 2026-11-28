@@ -1,0 +1,28 @@
+diff --git a/dist/index.js b/dist/index.js
+index f37e3fd49de55d6762dfcf8504d25abc04724d07..38ea4ff46753e29b9a9c844d7d910f39a12adffd 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -24046,6 +24046,7 @@ function hardenAnchorAttrs(clean, policy, tagName, hadHref = false) {
+ 	return clean;
+ }
+ function sanitizeHtmlContentAttrs(attrs, policy = "safe", tagName) {
++	if (policy === "trusted") return { ...attrs };
+ 	const clean = {};
+ 	for (const [key, value] of Object.entries(attrs)) {
+ 		const safeName = key.trim();
+@@ -24062,6 +24063,7 @@ function isCustomHtmlComponentTag(tagName, customComponents) {
+ 	return hasOwn(customComponents, lowerTag) || hasOwn(customComponents, tagName);
+ }
+ function sanitizeHtmlAttrs(attrs, policy = "safe", tagName) {
++	if (policy === "trusted") return { ...attrs };
+ 	const clean = {};
+ 	for (const [key, value] of Object.entries(attrs)) {
+ 		const safeName = key.trim();
+@@ -24304,6 +24306,7 @@ function hasCustomHtmlComponents(content, customComponents) {
+ }
+ function sanitizeHtmlContent(content, policy = "safe") {
+ 	if (!content) return "";
++	if (policy === "trusted") return content;
+ 	if (policy === "escape") return escapeHtml$1(content);
+ 	const tokens = tokenizeHtmlPreservingText(content);
+ 	const stack = [];

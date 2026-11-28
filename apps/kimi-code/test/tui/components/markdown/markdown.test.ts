@@ -549,38 +549,3 @@ describe('Markdown child render cache', () => {
     });
   });
 });
-
-describe('roleplay markup', () => {
-  it('keeps the author visible while a message streams and after it closes', () => {
-    const prefix = '<rp-card title="值班"><rp-message from="老陈">';
-    const block = new Markdown(prefix + '在门口', 0, 0, createMarkdownTheme({ transient: true }));
-    const partial = renderText(block, 32);
-    expect(partial).toContain('老陈');
-    expect(partial).toContain('在门口');
-    expect(partial).not.toContain('<rp-');
-    block.setText(prefix + '在门口等。</rp-message></rp-card>');
-    expect(renderText(block, 32)).toContain('在门口等。');
-  });
-  it.each([true, false])('renders cards and authors in transient mode %s', (transient) => {
-    const source = [
-      '门外下着雨。',
-      '<rp-style>',
-      '@keyframes rp-alert { 50% { border-color: red; } }',
-      '.rp-alert { animation: rp-alert 1s infinite; }',
-      '</rp-style>',
-      '<rp-card title="北门值班群" badge="夜班">',
-      '<rp-message from="老陈" label="门卫">钥匙在**蓝杯子**底下。</rp-message>',
-      '</rp-card>',
-      '门轴响了一声。',
-    ].join('\n');
-    const block = new Markdown(source, 0, 0, createMarkdownTheme({ transient }));
-    const output = renderText(block, 44);
-    for (const text of ['夜班 · 北门值班群', '门卫 · 老陈', '蓝杯子', '门轴响了一声。']) {
-      expect(output).toContain(text);
-    }
-    expect(output).not.toContain('rp-');
-    expect(output).not.toContain('@keyframes');
-    block.setText('```html\n' + source + '\n```');
-    expect(renderText(block, 80)).toContain('<rp-card');
-  });
-});

@@ -64,6 +64,7 @@ export const STORAGE_KEYS = {
   soundOnComplete: 'kimi-web.sound-on-complete',
   sessionInfoPanel: 'kimi-web.session-info-panel',
   contextInspector: 'kimi-web.context-inspector',
+  contextWarningK: 'kimi-web.context-warning-k',
   browserTabTitle: 'kimi-web.browser-tab-title',
   sessionMentions: 'kimi-web.session-mentions',
 } as const;

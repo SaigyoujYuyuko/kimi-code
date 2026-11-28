@@ -2,15 +2,12 @@
 <script lang="ts">
 import { setCustomComponents } from 'markstream-vue';
 import MarkdownImage from './MarkdownImage.vue';
-import RpCard from './RpCard.vue';
-import RpMessage from './RpMessage.vue';
-import RpStyle from './RpStyle';
+import HtmlRuntime from './HtmlRuntime';
 
 setCustomComponents('kimi-markdown', {
   image: MarkdownImage,
-  'rp-card': RpCard,
-  'rp-message': RpMessage,
-  'rp-style': RpStyle,
+  html_block: HtmlRuntime,
+  html_inline: HtmlRuntime,
 });
 </script>
 
@@ -859,6 +856,7 @@ watch([() => numberedDiffs.size, segments], async () => {
         custom-id="kimi-markdown"
         v-if="seg.kind === 'md'"
         :content="seg.text"
+        html-policy="trusted"
         :custom-markdown-it="configureMarkdownIt"
         mode="chat"
         :render-code-blocks-as-pre="renderPlan.renderCodeBlocksAsPre"
@@ -931,6 +929,7 @@ watch([() => numberedDiffs.size, segments], async () => {
           <MarkdownRender
             custom-id="kimi-markdown"
             :content="entry.code"
+            html-policy="trusted"
             :render-code-blocks-as-pre="entry.plan.renderCodeBlocksAsPre"
             @copy="copyCodeBlockFallback"
             :custom-markdown-it="configureMarkdownIt"
