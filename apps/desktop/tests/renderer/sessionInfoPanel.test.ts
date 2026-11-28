@@ -733,6 +733,9 @@ describe('Context gauge placement', () => {
   it('stays in the chat layout outside the collapsible session info panel', () => {
     expect(conversationPaneSource).toMatch(/\n      <ContextGauge\s+v-if="showContextGauge"\s+class="chat-context-gauge"/);
     expect(conversationPaneSource.indexOf('<ContextGauge')).toBeLessThan(conversationPaneSource.indexOf('<Transition name="session-info-slide">'));
+    expect(conversationPaneSource).toContain(':used="status.ctxUsed"');
+    expect(conversationPaneSource).toContain(':max="status.ctxMax"');
+    expect(conversationPaneSource).not.toContain('contextSnapshot');
     expect(sessionInfoContextSource).not.toContain('<ContextGauge');
   });
 });

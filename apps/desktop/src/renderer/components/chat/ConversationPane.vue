@@ -7,7 +7,7 @@ import type { QuestionResponse } from '../../api/types';
 import { useContextInspector, useSidebarTabs } from '@moonshot-ai/app-core/composables';
 import { ChatPane, JumpToBottomPill } from '@moonshot-ai/app-components';
 import { ContextGauge, HostNotice, resolveCompactPhase, WorkspaceIcon } from '@moonshot-ai/app-components/support';
-import { hostsStore, sessionInfoStore } from '@moonshot-ai/app-client/stores';
+import { hostsStore } from '@moonshot-ai/app-client/stores';
 import { isWideTableLayoutActive, useWideTableToc } from '@moonshot-ai/app-components';
 import { ErrorBoundary } from '@moonshot-ai/app-components';
 import ChatHeader from './ChatHeader.vue';
@@ -476,10 +476,6 @@ const { tocHidden: tocHiddenByWideTable, syncWideTable } = useWideTableToc();
 const wideTableActive = computed(() => isWideTableLayoutActive(tocHiddenByWideTable.value, conversationHostWidth.value));
 const sessionInfoPanelVisible = computed(() => sessionInfoVisible.value && !wideTableActive.value);
 const { contextInspectorEnabled, contextWarningK } = useContextInspector();
-const sessionInfo = sessionInfoStore();
-const contextSnapshot = computed(() => sessionInfo.contextState?.(sessionInfoSessionId.value)?.value);
-const contextGaugeUsed = computed(() => contextSnapshot.value?.tokens.used ?? props.status.ctxUsed ?? 0);
-const contextGaugeMax = computed(() => contextSnapshot.value?.tokens.max ?? props.status.ctxMax ?? 0);
 const showContextGauge = computed(() => sessionInfoEligible.value && contextInspectorEnabled.value && !wideTableActive.value);
 
 function syncWideTableToc(): void {
@@ -1112,8 +1108,8 @@ defineExpose({ loadComposerForEdit, insertComposerQuote, insertComposerPathMenti
       <ContextGauge
         v-if="showContextGauge"
         class="chat-context-gauge"
-        :used="contextGaugeUsed"
-        :max="contextGaugeMax"
+        :used="status.ctxUsed"
+        :max="status.ctxMax"
         :warning-k="contextWarningK"
       />
       <Transition name="session-info-slide">
