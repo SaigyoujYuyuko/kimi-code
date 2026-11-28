@@ -2,8 +2,16 @@
 <script lang="ts">
 import { setCustomComponents } from 'markstream-vue';
 import MarkdownImage from './MarkdownImage.vue';
+import RpCard from './RpCard.vue';
+import RpMessage from './RpMessage.vue';
+import RpStyle from './RpStyle';
 
-setCustomComponents('kimi-markdown', { image: MarkdownImage });
+setCustomComponents('kimi-markdown', {
+  image: MarkdownImage,
+  'rp-card': RpCard,
+  'rp-message': RpMessage,
+  'rp-style': RpStyle,
+});
 </script>
 
 <script setup lang="ts">

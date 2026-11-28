@@ -82,6 +82,35 @@ arguments:
 
 位置参数支持单双引号包裹：在 `/skill:commit "fix login" patch` 中，`$0` 展开为 `fix login`。若正文不含任何参数占位符，调用时附带的文本会以 `\n\nARGUMENTS: <文本>` 的形式追加到正文末尾。
 
+需要呈现角色扮演或互动小说时，Skill 可以指导模型输出 `<rp-card>` 和 `<rp-message>`。`<rp-card>` 是通用容器，支持可选的 `title`、`badge` 和 `tone`；`<rp-message>` 用于署名内容，支持可选的 `from`、`label` 和 `tone`，也可以独立使用。正文仍使用 Markdown，卡片不能嵌套卡片。
+
+```text
+<rp-card title="旅店留言簿" badge="傍晚" tone="purple">
+柜台上摊着一本旧留言簿，最新一页多了两行字。
+
+<rp-message from="阿岚" label="住客" tone="blue">雨停以后，记得来后院。**紫阳花开了。**</rp-message>
+</rp-card>
+```
+
+`tone` 可取 `gold`、`blue`、`green`、`purple` 或 `rose`，只影响桌面端和 Web 配色。终端会以 Markdown 引用显示标题、署名和正文；代码块中的这些标签保持原样。
+
+需要完全自定义样式时，可以给 `<rp-card>` 或 `<rp-message>` 添加 `class` 和 `style`，再用 `<rp-style>` 写入原生 CSS。CSS 声明、选择器和 `@keyframes` 不受固定样式清单限制；`<script>` 和事件属性不会执行。`<rp-style>` 应用于当前文档，使用独立类名可以避免影响其他消息。
+
+```text
+<rp-style>
+@media (prefers-reduced-motion: no-preference) {
+  .rp-alert { animation: rp-alert 1.2s ease-in-out 3; }
+}
+@keyframes rp-alert {
+  0%, 100% { border-color: #3b4552; }
+  50% { border-color: #ff9fb4; }
+}
+</rp-style>
+<rp-card class="rp-alert" style="--rp-surface: #241b22" title="北门警报" badge="紧急" tone="rose">
+<rp-message from="值班员">东侧门磁连续三次断开。备用电源已经接通。</rp-message>
+</rp-card>
+```
+
 ## Skill 存放位置
 
 Kimi Code CLI 按作用域分四档扫描，越具体的作用域优先级越高：**Project > User > Extra > Built-in**。

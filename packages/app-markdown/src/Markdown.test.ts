@@ -37,3 +37,33 @@ it('renders raw HTML image tags as native elements', async () => {
     expect(html).toContain('https://example.com/image.png');
   }
 });
+
+it('renders generic rp-card and rp-message tags through the scoped component registry', async () => {
+  const app = createSSRApp({
+    render: () => h(Markdown, {
+      text: '<rp-card title="任意标题"><rp-message from="任意角色">任意内容</rp-message></rp-card>',
+    }),
+  });
+  app.use(createKimiI18n({ locale: 'zh-CN' }));
+  const html = await renderToString(app);
+  expect(html).toContain('rp-card');
+  expect(html).toContain('rp-message');
+  expect(html).toContain('任意标题');
+  expect(html).toContain('任意角色:');
+  expect(html).toContain('任意内容');
+});
+
+
+it('renders custom CSS through rp-style and card attributes', async () => {
+  const app = createSSRApp({
+    render: () => h(Markdown, {
+      text: '<rp-style>.rp-alert { border-color: red; }</rp-style><rp-card class="rp-alert" style="margin: 4px" title="任意标题">任意正文</rp-card>',
+    }),
+  });
+  app.use(createKimiI18n({ locale: 'zh-CN' }));
+  const html = await renderToString(app);
+  expect(html).toContain('<style data-rp-style');
+  expect(html).toContain('.rp-alert { border-color: red; }');
+  expect(html).toContain('margin:4px;');
+  expect(html).toContain('任意正文');
+});
