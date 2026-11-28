@@ -1239,7 +1239,7 @@ defineExpose({ loadComposerForEdit, insertComposerQuote, insertComposerPathMenti
   height: min(420px, 55%);
 }
 .chat-layout.has-context-gauge > .session-info.is-floating {
-  right: calc(var(--space-3) + 32px);
+  right: calc(var(--space-3) + 40px);
 }
 .chat-layout > .session-info-slide-enter-active.is-sidebar,
 .chat-layout > .session-info-slide-leave-active.is-sidebar {

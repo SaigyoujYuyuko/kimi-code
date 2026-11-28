@@ -36,7 +36,7 @@ describe('ContextGauge', () => {
     expect(host!.querySelector<HTMLElement>('.context-gauge__danger')!.style.height).toBe('20%');
     expect(host!.querySelector<HTMLElement>('.context-gauge__threshold')!.textContent).toBe('800K');
     expect(host!.querySelector<HTMLElement>('.context-gauge__marker')!.style.bottom).toBe('calc(50% - 5px)');
-    expect(host!.textContent).toContain('DO NOTEXCEED');
+    expect(host!.textContent).toContain('DO NOT EXCEED');
   });
 
   it('flashes yellow above the threshold and can pause or resume', async () => {

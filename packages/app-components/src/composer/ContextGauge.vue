@@ -61,7 +61,7 @@ const markerLabel = computed(() => {
         :style="{ height: `${100 - thresholdPercent}%` }"
         aria-hidden="true"
       >
-        <span>DO NOT<br>EXCEED</span>
+        <span>DO NOT EXCEED</span>
       </div>
       <div
         v-if="hasWindow"
@@ -91,7 +91,7 @@ const markerLabel = computed(() => {
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
-  width: 32px;
+  width: 40px;
   height: 100%;
   min-height: 160px;
   padding: 4px 0;
@@ -119,7 +119,7 @@ const markerLabel = computed(() => {
 .context-gauge__track {
   position: relative;
   flex: 1;
-  width: 10px;
+  width: 20px;
   min-height: 0;
   margin: 0 auto;
   border-radius: 999px;
@@ -138,21 +138,23 @@ const markerLabel = computed(() => {
   position: absolute;
   z-index: 1;
   inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: clip;
   border-radius: inherit;
   background: repeating-linear-gradient(135deg, transparent 0 4px, rgb(234 179 8 / 8%) 4px 8px);
   pointer-events: none;
 }
 
 .context-gauge__danger span {
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
   color: #eab308;
-  font-size: 7px;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 0.08em;
   text-align: center;
+  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
   writing-mode: vertical-rl;
 }
 
