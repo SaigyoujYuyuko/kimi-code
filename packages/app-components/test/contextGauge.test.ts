@@ -32,11 +32,11 @@ describe('ContextGauge', () => {
     expect(progress.value).toBe(500_000);
     expect(progress.max).toBe(1_000_000);
     expect(progress.getAttribute('aria-label')).toContain('50%');
-    expect(host!.querySelector<HTMLElement>('.context-gauge__remaining')!.style.height).toBe('50%');
+    expect(host!.querySelector('.context-gauge__remaining')).toBeNull();
     expect(host!.querySelector<HTMLElement>('.context-gauge__danger')!.style.height).toBe('20%');
     expect(host!.querySelector<HTMLElement>('.context-gauge__threshold')!.textContent).toBe('800K');
     expect(host!.querySelector<HTMLElement>('.context-gauge__marker')!.style.bottom).toBe('calc(50% - 5px)');
-    expect(host!.textContent).toContain('DO NOT EXCEED');
+    expect(host!.textContent).not.toContain('DO NOT EXCEED');
   });
 
   it('flashes yellow above the threshold and can pause or resume', async () => {

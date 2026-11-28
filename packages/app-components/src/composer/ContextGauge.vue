@@ -17,7 +17,6 @@ const hasWindow = computed(() => props.max > 0);
 const usagePercent = computed(() => hasWindow.value
   ? Math.min(100, Math.max(0, (props.used / props.max) * 100))
   : 0);
-const remainingPercent = computed(() => 100 - usagePercent.value);
 const thresholdPercent = computed(() => hasWindow.value
   ? Math.min(100, Math.max(0, ((props.warningK * 1000) / props.max) * 100))
   : 100);
@@ -51,18 +50,11 @@ const markerLabel = computed(() => {
     <span class="context-gauge__label" aria-hidden="true">{{ maxLabel }}</span>
     <div class="context-gauge__track">
       <div
-        class="context-gauge__remaining"
-        :style="{ height: `${remainingPercent}%` }"
-        aria-hidden="true"
-      />
-      <div
         v-if="hasWindow"
         class="context-gauge__danger"
         :style="{ height: `${100 - thresholdPercent}%` }"
         aria-hidden="true"
-      >
-        <span>DO NOT EXCEED</span>
-      </div>
+      />
       <div
         v-if="hasWindow"
         class="context-gauge__threshold"
@@ -126,36 +118,14 @@ const markerLabel = computed(() => {
   background: linear-gradient(to top, #2563eb 0%, #2563eb 35%, #eab308 55%, #ef4444 78%, #a855f7 100%);
 }
 
-.context-gauge__remaining {
-  position: absolute;
-  z-index: 0;
-  inset: 0 0 auto;
-  border-radius: 999px 999px 0 0;
-  background: var(--color-fill-2);
-}
-
 .context-gauge__danger {
   position: absolute;
   z-index: 1;
   inset: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: clip;
   border-radius: inherit;
-  background: repeating-linear-gradient(135deg, transparent 0 4px, rgb(234 179 8 / 8%) 4px 8px);
+  background: repeating-linear-gradient(-45deg, transparent 0 4px, rgb(239 68 68 / 50%) 0 8px);
   pointer-events: none;
-}
-
-.context-gauge__danger span {
-  color: #eab308;
-  font-size: 8px;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-box: trim-both cap alphabetic;
-  white-space: nowrap;
-  writing-mode: vertical-rl;
 }
 
 .context-gauge__threshold {
@@ -194,6 +164,17 @@ const markerLabel = computed(() => {
   filter: drop-shadow(0 0 2px rgb(0 0 0 / 35%));
 }
 
+.context-gauge__marker::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 6px;
+  width: 20px;
+  height: 2px;
+  background: currentColor;
+  pointer-events: none;
+}
+
 .context-gauge__marker:focus-visible {
   outline: none;
   filter: drop-shadow(0 0 3px var(--color-accent));
@@ -221,6 +202,5 @@ const markerLabel = computed(() => {
     background: CanvasText;
   }
 
-  .context-gauge__remaining { background: Canvas; }
 }
 </style>
