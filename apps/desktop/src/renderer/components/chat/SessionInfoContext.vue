@@ -90,12 +90,12 @@ const usageLabel = computed(() => {
   padding-bottom: var(--space-3);
 }
 .si-context.has-gauge {
-  padding-inline-end: var(--space-6);
+  padding-inline-start: var(--space-6);
 }
 .sic-gauge {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: 0;
+  inset-inline-start: 0;
 }
 .sic-heading {
   width: 100%;
