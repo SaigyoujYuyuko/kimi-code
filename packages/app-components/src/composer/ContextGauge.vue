@@ -168,7 +168,7 @@ const markerLabel = computed(() => {
   content: "";
   position: absolute;
   top: -1px;
-  left: 6px;
+  left: -2px;
   width: 20px;
   height: 2px;
   background: currentColor;
