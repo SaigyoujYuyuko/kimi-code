@@ -181,6 +181,7 @@ export default {
     durationMinute: '{n}m',
     durationSecond: '{n}s',
     usedPct: '{pct}% used',
+    usedLabel: 'used',
     segmentUsage: '{name} usage {pct}%',
     boosterTitle: 'Booster',
     boosterBalance: 'Balance',

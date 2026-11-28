@@ -94,7 +94,7 @@ function resetHint(resetAt: string | undefined): string {
   <template v-else>
   <section class="sec">
     <h3 class="sec-title">{{ t('settings.planUsage.title') }}</h3>
-    <div class="settings-group settings-group-divided">
+    <div v-if="loading || quota === null || !hasUsageRows" class="settings-group settings-group-divided">
       <div v-if="loading" class="pu-row pu-state">
         <Spinner size="sm" />
       </div>
@@ -104,25 +104,32 @@ function resetHint(resetAt: string | undefined): string {
         <Button variant="ghost" size="sm" @click="load">{{ t('settings.planUsage.retry') }}</Button>
       </div>
 
-      <div v-else-if="!hasUsageRows" class="pu-row pu-state pu-empty">{{ t('settings.planUsage.empty') }}</div>
+      <div v-else class="pu-row pu-state pu-empty">{{ t('settings.planUsage.empty') }}</div>
+    </div>
 
-      <div v-for="row in usageRows" v-else :key="row.key" class="pu-row">
-        <span class="pu-main">
-          <span class="pu-label">{{ formatQuotaLabel(row.key, t) }}</span>
-          <span v-if="resetHint(row.entry.resetAt)" class="pu-hint">{{ resetHint(row.entry.resetAt) }}</span>
-          <span v-if="row.key === 'monthTotal' && breakdown !== null" class="pu-legend">
-            <span class="pu-legend-item"><i class="pu-swatch pu-swatch-text" />Kimi</span>
-            <span class="pu-legend-item"><i class="pu-swatch pu-swatch-blue" />Code</span>
+    <div v-else class="pu-quota-list">
+      <article v-for="row in usageRows" :key="row.key" class="pu-row pu-quota-row">
+        <div class="pu-quota-head">
+          <span class="pu-main">
+            <span class="pu-label">{{ formatQuotaLabel(row.key, t) }}</span>
+            <span v-if="resetHint(row.entry.resetAt)" class="pu-hint">{{ resetHint(row.entry.resetAt) }}</span>
+            <span v-if="row.key === 'monthTotal' && breakdown !== null" class="pu-legend">
+              <span class="pu-legend-item"><i class="pu-swatch pu-swatch-text" />Kimi</span>
+              <span class="pu-legend-item"><i class="pu-swatch pu-swatch-blue" />Code</span>
+            </span>
           </span>
-        </span>
-        <span class="pu-value">
-          {{ t('settings.planUsage.usedPct', { pct: usagePercent(row.entry.usedRatio) }) }}
-        </span>
+          <span class="pu-value pu-quota-value">
+            <span class="pu-quota-number">{{ usagePercent(row.entry.usedRatio) }}<span class="pu-quota-unit">%</span></span>
+            <span class="pu-quota-value-label">{{ t('settings.planUsage.usedLabel') }}</span>
+          </span>
+        </div>
         <span
           v-if="row.key === 'monthTotal' && breakdown !== null"
           class="pu-meter pu-meter-stacked"
           role="progressbar"
+          :aria-label="formatQuotaLabel(row.key, t)"
           :aria-valuenow="usagePercent(row.entry.usedRatio)"
+          aria-valuemin="0"
           aria-valuemax="100"
         >
           <Tooltip :text="t('settings.planUsage.segmentUsage', { name: 'Kimi', pct: usagePercent(breakdown.kimiRatio) })">
@@ -132,10 +139,14 @@ function resetHint(resetAt: string | undefined): string {
             <i class="seg-code" :style="{ width: `${usagePercent(breakdown.codeRatio)}%` }" />
           </Tooltip>
         </span>
-        <span v-else class="pu-meter" role="progressbar" :aria-valuenow="usagePercent(row.entry.usedRatio)" aria-valuemax="100">
-          <i :style="{ width: `${usagePercent(row.entry.usedRatio)}%` }" />
-        </span>
-      </div>
+        <progress
+          v-else
+          class="pu-meter"
+          :value="usagePercent(row.entry.usedRatio)"
+          max="100"
+          :aria-label="formatQuotaLabel(row.key, t)"
+        />
+      </article>
     </div>
   </section>
 
@@ -258,5 +269,72 @@ function resetHint(resetAt: string | undefined): string {
   border-radius: var(--radius-full);
   background: var(--color-accent);
   transition: width var(--duration-base) var(--ease-out);
+}
+.pu-quota-list {
+  display: grid;
+  gap: var(--space-3);
+}
+.pu-quota-row {
+  display: block;
+  min-height: 0;
+  padding: var(--space-4);
+  border: var(--p-hairline) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.pu-quota-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.pu-quota-row .pu-main {
+  gap: var(--space-1);
+}
+.pu-quota-row .pu-label {
+  font-weight: var(--weight-medium);
+}
+.pu-quota-value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+.pu-quota-number {
+  font-size: 28px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pu-quota-unit {
+  margin-inline-start: 2px;
+  font-size: var(--text-base);
+}
+.pu-quota-value-label {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+}
+.pu-quota-row .pu-meter {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: 8px;
+  overflow: clip;
+  border: 0 solid;
+  border-radius: var(--radius-full);
+  background: var(--color-fill-2);
+}
+.pu-quota-row .pu-meter::-webkit-progress-bar {
+  background: transparent;
+}
+.pu-quota-row .pu-meter::-webkit-progress-value {
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+}
+.pu-quota-row .pu-meter::-moz-progress-bar {
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
 }
 </style>

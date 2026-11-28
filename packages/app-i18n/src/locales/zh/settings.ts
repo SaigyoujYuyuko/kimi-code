@@ -181,6 +181,7 @@ export default {
     durationMinute: '{n} 分钟',
     durationSecond: '{n} 秒',
     usedPct: '已使用 {pct}%',
+    usedLabel: '已使用',
     segmentUsage: '{name} 用量 {pct}%',
     boosterTitle: '加油包',
     boosterBalance: '余额',
