@@ -2,8 +2,7 @@
 import { computed, inject, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Icon } from '@moonshot-ai/app-ui';
-import { ContextGauge, ContextSummaryBody, type CompactPhase } from '@moonshot-ai/app-components/support';
-import { useContextInspector } from '@moonshot-ai/app-core/composables';
+import { ContextSummaryBody, type CompactPhase } from '@moonshot-ai/app-components/support';
 import { panelApiKey } from '@moonshot-ai/app-client/panel';
 import type { SessionContextInfoState } from '@moonshot-ai/app-client/stores';
 import { formatTokens } from '@moonshot-ai/app-core/lib';
@@ -24,7 +23,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const { contextWarningK } = useContextInspector();
 const panelApi = inject(panelApiKey, undefined);
 const expanded = ref(true);
 
@@ -48,20 +46,12 @@ const usageLabel = computed(() => {
 </script>
 
 <template>
-  <section class="si-context" :class="{ 'is-collapsed': !expanded, 'has-gauge': expanded }">
+  <section class="si-context" :class="{ 'is-collapsed': !expanded }">
     <button class="sic-heading" type="button" :aria-expanded="expanded" @click="expanded = !expanded">
       <span class="sic-title">{{ t('inspector.title') }}</span>
       <span v-if="usageLabel && !expanded" class="sic-usage">{{ usageLabel }}</span>
       <Icon class="sic-chevron" :class="{ collapsed: !expanded }" name="chevron-down" size="sm" />
     </button>
-
-    <ContextGauge
-      v-if="expanded"
-      class="sic-gauge"
-      :used="usedTokens"
-      :max="maxTokens"
-      :warning-k="contextWarningK"
-    />
 
     <ContextSummaryBody
       v-if="expanded"
@@ -88,14 +78,6 @@ const usageLabel = computed(() => {
 }
 .si-context.is-collapsed {
   padding-bottom: var(--space-3);
-}
-.si-context.has-gauge {
-  padding-inline-start: var(--space-6);
-}
-.sic-gauge {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
 }
 .sic-heading {
   width: 100%;

@@ -15,6 +15,7 @@ import { ActivityNotice } from '@moonshot-ai/app-components';
 import { resolveCompactPhase } from '@moonshot-ai/app-components/support';
 import sessionInfoFolderSource from '../../src/renderer/components/chat/SessionInfoFolder.vue?raw';
 import sessionInfoPanelSource from '../../src/renderer/components/chat/SessionInfoPanel.vue?raw';
+import sessionInfoContextSource from '../../src/renderer/components/chat/SessionInfoContext.vue?raw';
 import sessionInfoTabsSource from '../../src/renderer/components/chat/SessionInfoTabs.vue?raw';
 import conversationPaneSource from '../../src/renderer/components/chat/ConversationPane.vue?raw';
 import appSource from '../../src/renderer/App.vue?raw';
@@ -725,6 +726,14 @@ describe('ActivityNotice compaction timer', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('Context gauge placement', () => {
+  it('stays in the chat layout outside the collapsible session info panel', () => {
+    expect(conversationPaneSource).toMatch(/\n      <ContextGauge\s+v-if="showContextGauge"\s+class="chat-context-gauge"/);
+    expect(conversationPaneSource.indexOf('<ContextGauge')).toBeLessThan(conversationPaneSource.indexOf('<Transition name="session-info-slide">'));
+    expect(sessionInfoContextSource).not.toContain('<ContextGauge');
   });
 });
 

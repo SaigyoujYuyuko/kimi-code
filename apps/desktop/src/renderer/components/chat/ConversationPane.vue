@@ -4,10 +4,10 @@ import { computed, inject, nextTick, onMounted, onUnmounted, provide, ref, watch
 import { useI18n } from 'vue-i18n';
 import type { ChatTurn, ConversationStatus, OpenMediaRequest, QueuedPromptView, TaskItem, TurnAttachment, UIQuestion } from '../../types';
 import type { QuestionResponse } from '../../api/types';
-import { useSidebarTabs } from '@moonshot-ai/app-core/composables';
+import { useContextInspector, useSidebarTabs } from '@moonshot-ai/app-core/composables';
 import { ChatPane, JumpToBottomPill } from '@moonshot-ai/app-components';
-import { HostNotice, resolveCompactPhase, WorkspaceIcon } from '@moonshot-ai/app-components/support';
-import { hostsStore } from '@moonshot-ai/app-client/stores';
+import { ContextGauge, HostNotice, resolveCompactPhase, WorkspaceIcon } from '@moonshot-ai/app-components/support';
+import { hostsStore, sessionInfoStore } from '@moonshot-ai/app-client/stores';
 import { isWideTableLayoutActive, useWideTableToc } from '@moonshot-ai/app-components';
 import { ErrorBoundary } from '@moonshot-ai/app-components';
 import ChatHeader from './ChatHeader.vue';
@@ -475,6 +475,12 @@ const conversationTocItems = computed<ConversationTocItem[]>(() =>
 const { tocHidden: tocHiddenByWideTable, syncWideTable } = useWideTableToc();
 const wideTableActive = computed(() => isWideTableLayoutActive(tocHiddenByWideTable.value, conversationHostWidth.value));
 const sessionInfoPanelVisible = computed(() => sessionInfoVisible.value && !wideTableActive.value);
+const { contextInspectorEnabled, contextWarningK } = useContextInspector();
+const sessionInfo = sessionInfoStore();
+const contextSnapshot = computed(() => sessionInfo.contextState?.(sessionInfoSessionId.value)?.value);
+const contextGaugeUsed = computed(() => contextSnapshot.value?.tokens.used ?? props.status.ctxUsed ?? 0);
+const contextGaugeMax = computed(() => contextSnapshot.value?.tokens.max ?? props.status.ctxMax ?? 0);
+const showContextGauge = computed(() => sessionInfoEligible.value && contextInspectorEnabled.value && !wideTableActive.value);
 
 function syncWideTableToc(): void {
   syncWideTable(panesRef.value);
@@ -870,7 +876,7 @@ defineExpose({ loadComposerForEdit, insertComposerQuote, insertComposerPathMenti
       @select="scrollToTurn"
     />
 
-    <div class="chat-layout">
+    <div class="chat-layout" :class="{ 'has-context-gauge': showContextGauge }">
       <div class="chat-main">
       <div
         :ref="bindChatPane"
@@ -1103,6 +1109,13 @@ defineExpose({ loadComposerForEdit, insertComposerQuote, insertComposerPathMenti
         @click="scrollToBottom(true)"
       />
       </div>
+      <ContextGauge
+        v-if="showContextGauge"
+        class="chat-context-gauge"
+        :used="contextGaugeUsed"
+        :max="contextGaugeMax"
+        :warning-k="contextWarningK"
+      />
       <Transition name="session-info-slide">
       <SessionInfoPanel
         v-if="sessionInfoPanelVisible"
@@ -1219,6 +1232,14 @@ defineExpose({ loadComposerForEdit, insertComposerQuote, insertComposerPathMenti
   display: flex;
   flex-direction: column;
   position: relative;
+}
+.chat-context-gauge {
+  flex: none;
+  align-self: center;
+  height: min(420px, 55%);
+}
+.chat-layout.has-context-gauge > .session-info.is-floating {
+  right: calc(var(--space-3) + 32px);
 }
 .chat-layout > .session-info-slide-enter-active.is-sidebar,
 .chat-layout > .session-info-slide-leave-active.is-sidebar {
